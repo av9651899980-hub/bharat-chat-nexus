@@ -181,6 +181,7 @@ export type Database = {
           id: string
           is_group: boolean
           name: string | null
+          only_admins_edit: boolean
           only_admins_send: boolean
           updated_at: string
         }
@@ -193,6 +194,7 @@ export type Database = {
           id?: string
           is_group?: boolean
           name?: string | null
+          only_admins_edit?: boolean
           only_admins_send?: boolean
           updated_at?: string
         }
@@ -204,6 +206,7 @@ export type Database = {
           id?: string
           is_group?: boolean
           name?: string | null
+          only_admins_edit?: boolean
           only_admins_send?: boolean
           updated_at?: string
         }

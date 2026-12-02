@@ -1,0 +1,1 @@
+export const EDITABLE_STAFF_ROLES = ["manager", "admin", "helper", "viewer"] as const;

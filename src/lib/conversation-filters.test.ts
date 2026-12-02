@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { filterConversations } from "./conversation-filters";
+import { countConversations, filterConversations } from "./conversation-filters";
 
 describe("unified conversation filters", () => {
   const conversations = [
@@ -18,5 +18,9 @@ describe("unified conversation filters", () => {
 
   it("shows only groups in the groups view", () => {
     assert.deepEqual(filterConversations(conversations, "groups"), [conversations[1]]);
+  });
+
+  it("counts all, direct, and group conversations together", () => {
+    assert.deepEqual(countConversations(conversations), { all: 2, direct: 1, groups: 1 });
   });
 });

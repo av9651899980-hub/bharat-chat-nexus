@@ -36,6 +36,13 @@
       "when": 1793592536289,
       "tag": "0004_chat_hides_and_unique_username",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796224323427,
+      "tag": "0005_secure_group_info_edit_setting",
+      "breakpoints": true
     }
   ]
 }

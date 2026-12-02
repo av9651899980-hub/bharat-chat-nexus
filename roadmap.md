@@ -11,4 +11,5 @@
 - [ ] Audit and strengthen group ownership, membership and send restrictions; improve group action errors.
 - [ ] Connect JARVIS conversation summaries to real AI with member-authorized data only.
 - [ ] Verify mobile layout, authorized/unauthorized boundaries, targeted tests and available diagnostics.
-- [ ] BharatChat requested build: restore group creation/search shortcuts, add unified conversation counts, finish profile/list refinements, add owner Permissions controls, and build the full group-info screen.
+- [ ] Phase 0: restore group creation/member search shortcuts; show live counts on All/Direct/Groups; finish Topic 2 profile and hide refinements; add secure Owner Permissions controls.
+- [ ] Phase 1: build the group information screen with member, media, and settings views, respecting existing role and membership rules.
