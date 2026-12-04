@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight, Users } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { useAccount } from "@/hooks/useAccount";
 import { searchProfiles } from "@/lib/chat-client";
 import { ProfileAvatar } from "@/components/profile-avatar";
+import { Button } from "@/components/ui/button";
+import { Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/_authenticated/new")({
   head: () => ({
@@ -29,7 +31,7 @@ function NewChatPage() {
   const { data: people, isFetching } = useQuery({
     queryKey: ["search-people", term, userId],
     enabled: !!userId && term.trim().length > 1,
-    queryFn: () => searchProfiles(term.trim(), userId!),
+    queryFn: () => searchProfiles(term.trim(), userId ?? ""),
   });
 
   return (
@@ -42,6 +44,15 @@ function NewChatPage() {
       </button>
 
       <h1 className="text-lg font-bold animate-rise">Start a chat</h1>
+      <Button asChild variant="secondary" className="mt-4 h-auto w-full justify-start gap-3 px-4 py-4 text-left">
+        <Link to="/groups">
+          <Users className="size-5 text-primary" />
+          <span>
+            <span className="block text-sm font-semibold">Create New Group</span>
+            <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Start a conversation with several people</span>
+          </span>
+        </Link>
+      </Button>
       <input
         value={term}
         onChange={(e) => setTerm(e.target.value)}

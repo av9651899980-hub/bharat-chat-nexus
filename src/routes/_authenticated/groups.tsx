@@ -27,7 +27,6 @@ function GroupsPage() {
   const { userId } = useAccount();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [creating, setCreating] = useState(false);
   const [name, setName] = useState("");
   const [term, setTerm] = useState("");
   const [selected, setSelected] = useState<string[]>([]);
@@ -35,7 +34,7 @@ function GroupsPage() {
 
   const { data: people } = useQuery({
     queryKey: ["people", term, userId],
-    enabled: !!userId && creating && term.trim().length > 1,
+    enabled: !!userId && term.trim().length > 1,
     queryFn: () => searchProfiles(term.trim(), userId ?? ""),
   });
 
@@ -53,7 +52,6 @@ function GroupsPage() {
     try {
       const id = await createGroup(userId, name.trim(), selected);
       await queryClient.invalidateQueries({ queryKey: ["groups"] });
-      setCreating(false);
       setName("");
       setTerm("");
       setSelected([]);

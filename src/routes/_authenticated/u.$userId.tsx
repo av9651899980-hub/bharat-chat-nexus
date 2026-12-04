@@ -8,6 +8,9 @@ import { useAccount } from "@/hooks/useAccount";
 import { findOrCreateDirectChat, loadProfile } from "@/lib/chat-client";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { PhotoLightbox } from "@/components/photo-lightbox";
+import { RoleBadge } from "@/components/role-badge";
+import { supabase } from "@/integrations/supabase/client";
+import { topRole, type AppRole } from "@/lib/identity";
 
 export const Route = createFileRoute("/_authenticated/u/$userId")({
   head: () => ({
@@ -34,6 +37,20 @@ function UserPreviewPage() {
     queryKey: ["profile", otherId],
     queryFn: () => loadProfile(otherId),
   });
+  const { data: roleRows } = useQuery({
+    queryKey: ["profile-roles", otherId],
+    queryFn: async () => {
+      const { data, error: roleError } = await supabase.from("user_roles").select("role").eq("user_id", otherId);
+      if (roleError) throw roleError;
+      return data ?? [];
+    },
+  });
+  const profileRole = topRole((roleRows ?? []).map((row) => row.role as AppRole));
+
+  function goBack() {
+    if (typeof window !== "undefined" && window.history.length > 1) window.history.back();
+    else void navigate({ to: "/chats" });
+  }
 
   async function startChat() {
     if (!userId) return;
@@ -52,7 +69,7 @@ function UserPreviewPage() {
   return (
     <AppShell>
       <button
-        onClick={() => navigate({ to: "/new" })}
+        onClick={goBack}
         className="mb-4 flex items-center gap-1 text-sm text-muted-foreground"
       >
         <ArrowLeft className="size-4" /> Back
@@ -67,7 +84,7 @@ function UserPreviewPage() {
           <button type="button" aria-label="View profile photo" disabled={!profile.avatar_url} onClick={() => setPhotoOpen(true)} className="mx-auto block rounded-full disabled:cursor-default">
             <ProfileAvatar src={profile.avatar_url} name={profile.display_name} className="size-20" textClassName="text-2xl" />
           </button>
-          <h1 className="mt-4 text-lg font-bold">{profile.display_name}</h1>
+          <h1 className="mt-4 text-lg font-bold">{profile.display_name}<RoleBadge role={profileRole} /></h1>
           <p className="text-sm text-muted-foreground">@{profile.username}</p>
           {profile.bio ? <p className="mt-3 text-sm">{profile.bio}</p> : null}
           <p className="mt-2 text-xs uppercase tracking-wider text-muted-foreground">

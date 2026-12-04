@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { useAccount } from "@/hooks/useAccount";
 import { hideChat, leaveGroup, loadChats, type ChatSummary } from "@/lib/chat-client";
-import { filterConversations, type ConversationTypeFilter } from "@/lib/conversation-filters";
+import { countConversations, filterConversations, type ConversationTypeFilter } from "@/lib/conversation-filters";
 import { supabase } from "@/integrations/supabase/client";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { Button } from "@/components/ui/button";
@@ -85,6 +85,7 @@ function ChatsPage() {
     (chats ?? []).filter((chat) => chat.title.toLowerCase().includes(term.trim().toLowerCase())),
     filter,
   );
+  const counts = countConversations(chats ?? []);
 
   async function removeFromScreen(chat: ChatSummary) {
     if (!userId) return;
@@ -153,7 +154,7 @@ function ChatsPage() {
             onClick={() => setFilter(item)}
             className="h-9 min-w-16 px-3 text-xs capitalize"
           >
-            {item === "direct" ? "Direct" : item === "groups" ? "Groups" : "All"}
+            {item === "direct" ? `Direct (${counts.direct})` : item === "groups" ? `Groups (${counts.groups})` : `All (${counts.all})`}
           </Button>
         ))}
       </div>
@@ -253,6 +254,8 @@ function ChatsPage() {
             </Button>
             {activeChat.isGroup ? (
               <>
+                <Button type="button" variant="secondary" disabled={actionBusy} onClick={() => void removeFromScreen(activeChat)} className="w-full justify-start">Remove from my screen</Button>
+                <p className="px-2 text-xs text-muted-foreground">This only hides the group for you; membership and history stay unchanged.</p>
                 <Button type="button" variant="secondary" disabled={actionBusy} onClick={() => void exitGroup(activeChat)} className="w-full justify-start">Leave group</Button>
                 <p className="px-2 text-xs text-muted-foreground">Leaving removes you from the group; its history remains saved.</p>
               </>
