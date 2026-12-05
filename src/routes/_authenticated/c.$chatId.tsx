@@ -316,13 +316,13 @@ function ConversationPage() {
           <ArrowLeft className="size-4" /> Back
         </button>
         {isGroup ? (
-          <button type="button" onClick={() => setPanel((value) => !value)} className="flex min-w-0 items-center gap-2 px-2 text-right">
-            <ProfileAvatar name={title} className="size-9" textClassName="text-xs" />
+          <Link to="/g/$groupId" params={{ groupId: chatId }} className="flex min-w-0 items-center gap-2 px-2 text-right">
+            <ProfileAvatar src={chat?.avatar_url} name={title} className="size-9" textClassName="text-xs" />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{title}</span>
               <span className="block text-[11px] text-muted-foreground">{presence}</span>
             </span>
-          </button>
+          </Link>
         ) : other?.userId ? (
           <Link to="/u/$userId" params={{ userId: other.userId }} className="flex min-w-0 items-center gap-2 px-2 text-right">
             <ProfileAvatar src={other.profile?.avatar_url} name={title} className="size-9" textClassName="text-xs" />
@@ -332,7 +332,7 @@ function ConversationPage() {
             </span>
           </Link>
         ) : null}
-        <button onClick={() => setPanel((v) => !v)} aria-label="Conversation options">
+        <button onClick={() => isGroup ? void navigate({ to: "/g/$groupId", params: { groupId: chatId } }) : setPanel((v) => !v)} aria-label="Conversation options">
           <MoreVertical className="size-5" />
         </button>
       </div>

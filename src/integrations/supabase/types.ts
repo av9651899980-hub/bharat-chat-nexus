@@ -753,6 +753,11 @@ export type Database = {
       }
       is_owner: { Args: { _user_id: string }; Returns: boolean }
       role_rank: { Args: { _user_id: string }; Returns: number }
+      topic3_protocol_enabled: { Args: { _key: string }; Returns: boolean }
+      topic3_set_protocol: {
+        Args: { _enabled: boolean; _key: string }
+        Returns: undefined
+      }
     }
     Enums: {
       account_status: "active" | "suspended" | "restricted"

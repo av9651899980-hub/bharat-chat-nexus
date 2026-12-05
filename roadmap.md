@@ -11,5 +11,9 @@
 - [ ] Audit and strengthen group ownership, membership and send restrictions; improve group action errors.
 - [ ] Connect JARVIS conversation summaries to real AI with member-authorized data only.
 - [ ] Verify mobile layout, authorized/unauthorized boundaries, targeted tests and available diagnostics.
-- [ ] Phase 0: restore group creation/member search shortcuts; show live counts on All/Direct/Groups; finish Topic 2 profile and hide refinements; add secure Owner Permissions controls.
-- [ ] Phase 1: build the group information screen with member, media, and settings views, respecting existing role and membership rules.
+- [x] Topic 1: user-tested complete; excluded from this completion task.
+- [x] Topic 2: complete; audit read-only and report blockers separately.
+- [ ] Topic 3: audit group creation, shortcuts, counts, profile badges/back navigation, and personal group hiding without modifying Topic 2.
+- [ ] Topic 3: connect Owner Permissions matrix/overrides and backend-enforced emergency controls.
+- [ ] Topic 3: complete group information, authorized editing, members/media/settings, and destructive-action confirmations.
+- [ ] Topic 3: run targeted tests, inspect preview diagnostics, and verify signed-in permission paths; do not start Topic 3 Extra.

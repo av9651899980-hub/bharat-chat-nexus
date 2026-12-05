@@ -25,7 +25,14 @@ import {
   jarvisStaffPermissionDetail,
   jarvisSetUserPermission,
   jarvisResetUserPermissions,
+  jarvisPermissionMatrix,
+  jarvisSetRolePermission,
 } from "@/lib/permissions.functions";
+import { ownerProtocols, setOwnerProtocol } from "@/lib/topic3.functions";
+import { OWNER_PROTOCOLS, type OwnerProtocol } from "@/lib/topic3-rules";
+import { EDITABLE_STAFF_ROLES } from "@/lib/permission-scope";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 
 export const Route = createFileRoute("/_authenticated/omnivers")({
   head: () => ({
@@ -41,7 +48,7 @@ export const Route = createFileRoute("/_authenticated/omnivers")({
   component: OmniversPage,
 });
 
-const TABS = ["Overview", "Users", "Chats", "Groups", "Staff", "Reports", "Broadcast"] as const;
+const TABS = ["Overview", "Users", "Chats", "Groups", "Staff", "Permissions", "Reports", "Broadcast"] as const;
 type Tab = (typeof TABS)[number];
 
 function OmniversPage() {
@@ -124,6 +131,7 @@ function OmniversPage() {
       {tab === "Chats" ? <ChatsTab /> : null}
       {tab === "Groups" ? <GroupsTab /> : null}
       {tab === "Staff" ? <StaffTab /> : null}
+      {tab === "Permissions" ? <OwnerPermissionsTab /> : null}
       {tab === "Reports" ? <ReportsTab /> : null}
       {tab === "Broadcast" ? <BroadcastTab /> : null}
     </JarvisFrame>
@@ -635,6 +643,64 @@ function PermissionEditor({ userId }: { userId: string }) {
       ))}
     </div>
   );
+}
+
+function OwnerPermissionsTab() {
+  const fetchMatrix = useServerFn(jarvisPermissionMatrix);
+  const setRolePermission = useServerFn(jarvisSetRolePermission);
+  const fetchProtocols = useServerFn(ownerProtocols);
+  const setProtocol = useServerFn(setOwnerProtocol);
+  const cache = useQueryClient();
+  const matrix = useQuery({ queryKey: ["owner-permission-matrix"], queryFn: () => fetchMatrix() });
+  const protocols = useQuery({ queryKey: ["owner-protocols"], queryFn: () => fetchProtocols(), refetchInterval: 15000 });
+  const [staffId, setStaffId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const labels: Record<OwnerProtocol, string> = {
+    lockdown: "Global lockdown — pause new groups and registrations",
+    registration_freeze: "Freeze new registrations",
+    mute_groups: "Mute all groups (Owner exempt)",
+    broadcast_freeze: "Freeze broadcasts (including Owner)",
+  };
+  async function run(action: () => Promise<unknown>) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await action();
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: ["owner-permission-matrix"] }),
+        cache.invalidateQueries({ queryKey: ["owner-protocols"] }),
+        cache.invalidateQueries({ queryKey: ["jarvis-permission-detail"] }),
+        cache.invalidateQueries({ queryKey: ["permissions"] }),
+      ]);
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save Owner controls"); }
+    finally { setBusy(false); }
+  }
+  if (matrix.isLoading) return <p className="text-sm text-muted-foreground">Loading permissions…</p>;
+  if (matrix.error || !matrix.data) return <p className="text-sm text-destructive">Unable to load permissions. Check Owner access and retry.</p>;
+  const staff = matrix.data.staff.filter((s) => s.role !== "owner");
+  return <div className="space-y-6">
+    <section className="border-b border-border pb-5">
+      <h2 className="text-sm font-semibold text-jarvis">Owner master controls</h2>
+      <p className="mt-1 text-xs text-muted-foreground">Owner authority is permanent and excluded from the editable matrix.</p>
+      {protocols.error ? <p className="mt-2 text-sm text-destructive">Unable to read emergency controls.</p> : OWNER_PROTOCOLS.map((key) => <label key={key} className="flex items-center justify-between gap-4 border-b border-border py-3 text-sm text-foreground">
+        {labels[key]}
+        <Switch aria-label={labels[key]} checked={protocols.data?.[key] ?? false} disabled={busy || !protocols.data} onCheckedChange={(enabled) => { if (!window.confirm(`${enabled ? "Enable" : "Disable"} ${labels[key]}?`)) return; void run(() => setProtocol({ data: { key, enabled } })); }} />
+      </label>)}
+    </section>
+    <section>
+      <h2 className="mb-3 text-sm font-semibold text-jarvis">Role-permission matrix</h2>
+      <div className="overflow-x-auto"><table className="w-full text-left text-xs text-foreground">
+        <thead><tr><th className="min-w-44 py-2">Permission</th>{EDITABLE_STAFF_ROLES.map((role) => <th key={role} className="px-2 py-2 capitalize">{role}</th>)}</tr></thead>
+        <tbody>{matrix.data.permissions.map((permission) => <tr key={permission.key} className="border-t border-border"><th scope="row" className="py-3 pr-2 font-normal">{permission.label}<span className="block text-[10px] text-muted-foreground">{permission.category}</span></th>{EDITABLE_STAFF_ROLES.map((role) => <td key={role} className="px-2 py-3"><Switch aria-label={`${role}: ${permission.label}`} checked={matrix.data.rolePermissions.some((p) => p.role === role && p.permission === permission.key)} disabled={busy} onCheckedChange={(enabled) => void run(() => setRolePermission({ data: { role, permission: permission.key, enabled } }))} /></td>)}</tr>)}</tbody>
+      </table></div>
+    </section>
+    <section className="border-t border-border pt-5">
+      <h2 className="mb-3 text-sm font-semibold text-jarvis">Staff overrides</h2>
+      <select aria-label="Select staff member" value={staffId} onChange={(e) => setStaffId(e.target.value)} className="w-full rounded-lg border border-input bg-card px-3 py-3 text-sm text-foreground"><option value="">Select staff member</option>{staff.map((s) => <option key={`${s.user_id}-${s.role}`} value={s.user_id}>{s.profiles?.display_name ?? s.user_id} — {s.role}</option>)}</select>
+      {!staff.length ? <p className="mt-2 text-xs text-muted-foreground">No editable staff accounts.</p> : null}
+      {staffId ? <PermissionEditor key={staffId} userId={staffId} /> : null}
+    </section>
+  </div>;
 }
 
 function ReportsTab() {

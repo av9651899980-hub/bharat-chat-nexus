@@ -25,6 +25,7 @@ import { Route as AuthenticatedPowersRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as AuthenticatedCChatIdRouteImport } from './routes/_authenticated/c.$chatId'
+import { Route as AuthenticatedGGroupIdRouteImport } from './routes/_authenticated/g.$groupId'
 import { Route as AuthenticatedUUserIdRouteImport } from './routes/_authenticated/u.$userId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,6 +108,11 @@ const AuthenticatedCChatIdRoute = AuthenticatedCChatIdRouteImport.update({
   path: '/c/$chatId',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedGGroupIdRoute = AuthenticatedGGroupIdRouteImport.update({
+  id: '/g/$groupId',
+  path: '/g/$groupId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedUUserIdRoute = AuthenticatedUUserIdRouteImport.update({
   id: '/u/$userId',
   path: '/u/$userId',
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/c/$chatId': typeof AuthenticatedCChatIdRoute
+  '/g/$groupId': typeof AuthenticatedGGroupIdRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
 }
 export interface FileRoutesByTo {
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/c/$chatId': typeof AuthenticatedCChatIdRoute
+  '/g/$groupId': typeof AuthenticatedGGroupIdRoute
   '/u/$userId': typeof AuthenticatedUUserIdRoute
 }
 export interface FileRoutesById {
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/_authenticated/c/$chatId': typeof AuthenticatedCChatIdRoute
+  '/_authenticated/g/$groupId': typeof AuthenticatedGGroupIdRoute
   '/_authenticated/u/$userId': typeof AuthenticatedUUserIdRoute
 }
 export interface FileRouteTypes {
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/auth/callback'
     | '/c/$chatId'
+    | '/g/$groupId'
     | '/u/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/auth/callback'
     | '/c/$chatId'
+    | '/g/$groupId'
     | '/u/$userId'
   id:
     | '__root__'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/auth/callback'
     | '/_authenticated/c/$chatId'
+    | '/_authenticated/g/$groupId'
     | '/_authenticated/u/$userId'
   fileRoutesById: FileRoutesById
 }
@@ -352,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCChatIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/g/$groupId': {
+      id: '/_authenticated/g/$groupId'
+      path: '/g/$groupId'
+      fullPath: '/g/$groupId'
+      preLoaderRoute: typeof AuthenticatedGGroupIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/u/$userId': {
       id: '/_authenticated/u/$userId'
       path: '/u/$userId'
@@ -371,6 +390,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPowersRoute: typeof AuthenticatedPowersRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedCChatIdRoute: typeof AuthenticatedCChatIdRoute
+  AuthenticatedGGroupIdRoute: typeof AuthenticatedGGroupIdRoute
   AuthenticatedUUserIdRoute: typeof AuthenticatedUUserIdRoute
 }
 
@@ -383,6 +403,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPowersRoute: AuthenticatedPowersRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedCChatIdRoute: AuthenticatedCChatIdRoute,
+  AuthenticatedGGroupIdRoute: AuthenticatedGGroupIdRoute,
   AuthenticatedUUserIdRoute: AuthenticatedUUserIdRoute,
 }
 

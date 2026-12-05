@@ -17,3 +17,6 @@
 - Shared presentation uses global semantic tokens and the existing design components to keep messaging, staff tools and owner administration cohesive.
 - Mount the CSS-only launch intro once at the root and start it after hydration using root-lifetime state rather than persistent seen storage; fresh documents replay while route navigation preserves the completed state without affecting auth or adding Android video/GPU dependencies.
 - Keep unified conversation type filtering in a pure helper so direct and group views stay consistent and independently testable.
+- Keep Topic 3 group details in a dedicated protected group route using user-scoped RLS writes; preserve direct-conversation and authentication behavior.
+- Owner protocols use the existing settings table and database triggers, with atomic Owner-authorized updates; this prevents browser writes bypassing emergency controls.
+- Rank permission changes are Owner-only; staff cannot delegate permission administration or powers they do not hold, preventing privilege escalation.

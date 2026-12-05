@@ -497,7 +497,8 @@ export const jarvisAnnounce = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertPermission(context.userId, "send_announcement");
 
-    await supabaseAdmin.from("announcements").insert({ title: data.title, body: data.body });
+    const { error: announceError } = await supabaseAdmin.from("announcements").insert({ title: data.title, body: data.body });
+    if (announceError) throw new Error("Broadcast unavailable; check the Owner broadcast freeze control.");
     const { data: users } = await supabaseAdmin.from("profiles").select("id").eq("is_system", false);
     if (users?.length) {
       await supabaseAdmin.from("notifications").insert(

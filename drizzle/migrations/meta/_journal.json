@@ -43,6 +43,13 @@
       "when": 1796224323427,
       "tag": "0005_secure_group_info_edit_setting",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796441037756,
+      "tag": "0006_topic3_protocol_enforcement",
+      "breakpoints": true
     }
   ]
 }

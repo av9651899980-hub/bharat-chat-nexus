@@ -58,6 +58,8 @@ export const jarvisSetRolePermission = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { assertPermission } = await import("./permissions.server");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: owner, error: ownerError } = await context.supabase.rpc("is_owner", { _user_id: context.userId });
+    if (ownerError || !owner) throw new Error("Only the Owner can change rank permissions.");
     await assertPermission(context.userId, "manage_permissions");
 
     if (data.enabled) {
@@ -162,6 +164,15 @@ export const jarvisSetUserPermission = createServerFn({ method: "POST" })
     await assertPermission(context.userId, "manage_permissions");
     // Hierarchy outranks any custom grant: never edit an equal/higher account.
     await assertOutranksLogged(context.userId, data.userId, "permissions.set");
+
+    if (data.mode === "grant" || data.mode === "inherit") {
+      const { getEffectivePermissions } = await import("./permissions.server");
+      const { canDelegatePermission } = await import("./topic3-rules");
+      const { data: owner } = await context.supabase.rpc("is_owner", { _user_id: context.userId });
+      if (!canDelegatePermission(owner === true, await getEffectivePermissions(context.userId), data.permission)) {
+        throw new Error("You cannot delegate this permission.");
+      }
+    }
 
     const { data: previous } = await supabaseAdmin
       .from("user_permission_overrides")
